@@ -130,3 +130,7 @@ prompt_set_color() {
     # shellcheck source=prompt.sh
     . ~/.dotfiles/bash_prompt/prompt.sh
 }
+
+prompt_simplify() {
+    PROMPT_SIMPLE=1 exec bash
+}

@@ -18,13 +18,6 @@
     pt_x160_Red3="\[\e[38;5;160m\]" #D70000
 }
 
-## Simple prompt flag
-[[ -n $PROMPT_SIMPLE ]] && {
-    NO_PROMPT_SEPARATOR=1
-    NO_PROMPT_GIT=1
-    PROMPT_COLUMN_LIMIT=0
-}
-
 ## Includes
 # shellcheck source=_prompt_utils.sh
 . ~/.dotfiles/bash_prompt/_prompt_utils.sh
@@ -39,11 +32,19 @@
     pt_color="${promptUserColor:-${pt_userBlGr}}"
 
 # user@host:/current/path
-pt_base="${pt_color}\u@${PROMPT_HOSTNAME:-\h}${pt_reset}:${pt_blueBold}\w${pt_reset}"
+pt_base="${pt_color}\u@${PROMPT_HOSTNAME:-\h}${pt_reset}:${pt_blueBold}\w${pt_reset} "
 
 #pt_end='\$ ' # $ or # if root
 #pt_end="${pt_color}❯${pt_reset} " # heavy right-pointing angle quotation mark ornament
 pt_end="${pt_color}${pt_reset} " # \uf054 nf-fa-chevron_circle_down (nerd font)
+
+## Simplify prompt in Tmux floating panes
+if [[ -n $PROMPT_SIMPLE ]] || [[ -n $TMUX && $(tmux display -p '#{pane_floating_flag}') -eq 1 ]]; then
+    NO_PROMPT_SEPARATOR=1
+    NO_PROMPT_GIT=1
+    PROMPT_COLUMN_LIMIT=0
+    pt_base="${pt_blueBold}\W${pt_reset} "
+fi
 
 # Semantic prompt marks (OSC 133) - prompt start, input start, output start
 # https://gitlab.freedesktop.org/Per_Bothner/specifications/blob/master/proposals/semantic-prompts.md
@@ -63,7 +64,7 @@ prompt_mark_finished() {
 }
 
 # Prompt base
-PS1="${pt_base} ${pt_end}"
+PS1="${pt_base}${pt_end}"
 
 ## Pre-prompt hooks
 # shellcheck disable=SC2016
@@ -77,5 +78,5 @@ PROMPT_COMMAND=(
   prompt_git_dyn_graph_width # git config pretty.graph-dyn*
   prompt_newline             # ${pt_newline}
 
-  'PS1="${pt_title}${pt_separator}${pt_base} ${pt_git}${pt_newline}${pt_end}"'
+  'PS1="${pt_title}${pt_separator}${pt_base}${pt_git}${pt_newline}${pt_end}"'
 )
