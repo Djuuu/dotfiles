@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Open an ssh connection per host, in a tmux window split into a grid.
+#
+# Usage: tmux-ssh-grid [-w window-name] [-k] [-s] host...
+#   -k  close the calling window afterwards (see tmux-grid)
+#   -s  synchronize panes
+#
+# Example:
+#   tmux-ssh-grid -w Production web-0{1..4} worker-0{1,2}
+
+usage() { echo "Usage: ${0##*/} [-w window-name] [-k] [-s] host..." >&2; exit 2; }
+
+name=
+flags=()
+while getopts ':w:ks' opt; do
+    case $opt in
+        w) name=$OPTARG ;;
+        k) flags+=(-k) ;;
+        s) flags+=(-s) ;;
+        *) usage ;;
+    esac
+done
+shift $((OPTIND - 1))
+
+(($# > 0)) || usage
+
+exec "$(dirname "$(readlink -f "$0")")/tmux-grid" "${flags[@]}" -w "${name:-ssh:$1}" -c 'ssh {}' -- "$@"

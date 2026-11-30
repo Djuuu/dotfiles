@@ -80,6 +80,10 @@ alias gmgs='git mu group switch'
 alias t=tmac
 command -v complete >/dev/null 2>&1 &&
     complete -F _tmac_complete t
+alias tg="tmux-grid"
+alias tg2="tmux-grid -n 2"
+alias tg4="tmux-grid -n 4"
+alias tg6="tmux-grid -n 6"
 
 # Docker
 alias dc='docker compose'

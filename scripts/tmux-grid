@@ -1,0 +1,138 @@
+#!/usr/bin/env bash
+# Open a tmux window with a grid of panes, and type a command into each pane's shell (so it stays in shell history).
+#
+# Layout: 1-2 panes on one row, 3+ panes on two rows of ceil(n/2) columns.
+#
+# Two modes:
+#   tmux-grid [options] [-c template] -- item...
+#       One pane per item; the number of panes is the number of items.
+#   tmux-grid [options] -n count [--] [command [arg...]]
+#       `count` panes, all running the same optional command (no command: bare shells).
+#       A single argument is typed as-is (it may contain shell syntax).
+#       Several arguments are shell-quoted individually, as if typed as a command line.
+#
+# Options:
+#   -w  window name (default: first item, or tmux's default with -n)
+#   -n  number of panes (see above)
+#   -k  close the calling window afterwards (only if run inside tmux, and the window has a single pane)
+#   -s  synchronize panes (typed input goes to all panes) once the commands have been sent
+#   -c  command template typed in each pane; "{}" is replaced by the pane's (shell-quoted) item (default: the item itself, typed as-is)
+#
+# Examples:
+#   tmux-grid -c 'ssh {}'     web-0{1..4}        # 4 panes, 2x2 (also see tmux-ssh-grid wrapper)
+#   tmux-grid -c 'tail -f {}' a.log b.log c.log  # 3 panes
+#   tmux-grid htop 'docker stats'                # 2 panes, item = command
+#   tmux-grid -n 4 'sshs -s "web-"'              # 4 panes, same command (as a single argument)
+#   tmux-grid -n 4 sshs -s web-                  # 4 panes, same command (as separate arguments)
+#   tmux-grid -n 6                               # 6 bare shells
+
+set -euo pipefail
+
+die() { echo "${0##*/}: $*" >&2; exit 2; }
+
+usage() {
+    echo "Usage: ${0##*/} [-w name] [-k] [-s] [-c template] -- item..." >&2
+    echo "       ${0##*/} [-w name] [-k] [-s] -n count [--] [command [arg...]]" >&2
+    exit 2
+}
+
+name=
+template=
+count=0
+kill_origin=false
+sync=false
+
+while getopts ':w:n:c:ks' opt; do
+    case $opt in
+        w) name=$OPTARG ;;
+        n) [[ $OPTARG =~ ^[1-9][0-9]*$ ]] || die "-n expects a positive integer"
+           count=$OPTARG ;;
+        c) template=$OPTARG ;;
+        k) kill_origin=true ;;
+        s) sync=true ;;
+        *) usage ;;
+    esac
+done
+shift $((OPTIND - 1))
+
+# One command per pane (an empty command leaves the pane's shell untouched)
+cmds=()
+if ((count > 0)); then
+    [[ -z $template ]] || die "-c cannot be used with -n"
+    cmd=
+    if (($# == 1)); then
+        cmd=$1
+    elif (($# > 1)); then
+        printf -v cmd '%q ' "$@"
+        cmd=${cmd% }
+    fi
+    for ((i = 0; i < count; i++)); do cmds+=("$cmd"); done
+else
+    (($# > 0)) || usage
+    count=$#
+    name=${name:-$1}
+    for item; do
+        if [[ -z $template ]]; then
+            cmds+=("$item")
+        else
+            quoted=$(printf '%q' "$item")
+            cmds+=("${template//\{\}/$quoted}")
+        fi
+    done
+fi
+
+name_args=()
+[[ -z $name ]] || name_args=(-n "$name")
+
+rows=1; ((count > 2)) && rows=2
+cols=$(((count + rows - 1) / rows))
+
+origin=
+if [[ -n ${TMUX:-} ]]; then
+    $kill_origin && origin=$(tmux display-message -p -t "${TMUX_PANE:-}" '#{window_id} #{window_panes}')
+    read -r first session < <(tmux new-window -P -F '#{pane_id} #{session_id}' "${name_args[@]}")
+    attach=false
+else
+    read -r first session < <(tmux new-session -d -P -F '#{pane_id} #{session_id}' "${name_args[@]}")
+    attach=true
+fi
+
+# Row leaders: first pane, plus one below it for a second row
+leaders=("$first")
+((rows == 2)) && leaders+=("$(tmux split-window -v -t "$first" -P -F '#{pane_id}')")
+
+# Split each row into equal-width columns, collecting panes in reading order
+panes=()
+for leader in "${leaders[@]}"; do
+    pane=$leader
+    panes+=("$pane")
+    for ((k = cols; k > 1; k--)); do
+        pane=$(tmux split-window -h -l "$(((k - 1) * 100 / k))%" -t "$pane" -P -F '#{pane_id}')
+        panes+=("$pane")
+    done
+done
+
+# Drop unused trailing cells (odd pane counts)
+while ((${#panes[@]} > count)); do
+    tmux kill-pane -t "${panes[-1]}"
+    unset 'panes[-1]'
+done
+
+for i in "${!cmds[@]}"; do
+    [[ -n ${cmds[i]} ]] || continue
+    tmux send-keys -t "${panes[i]}" -l -- "${cmds[i]}"
+    tmux send-keys -t "${panes[i]}" Enter
+done
+
+tmux select-pane -t "${panes[0]}"
+
+$sync && tmux set-window-option -t "$first" synchronize-panes on
+
+if $kill_origin && [[ -n $origin ]]; then
+    read -r origin_window origin_panes <<<"$origin"
+    ((origin_panes == 1)) && tmux kill-window -t "$origin_window"
+fi
+
+if $attach; then
+    exec tmux attach -t "$session"
+fi
