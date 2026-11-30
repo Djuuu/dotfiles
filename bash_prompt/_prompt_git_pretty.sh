@@ -43,7 +43,7 @@ prompt_git_dyn_graph_width() {
     else                                            configFile="${HOME}/.gitconfig"; fi
 
     if [[ ${git_dyn_graph_value} != "$(git config -f "$configFile" pretty.graph-dyn)" ]]; then
-        git config -f "$configFile" pretty.graph-dyn "${git_dyn_graph_value}"
-        git config -f "$configFile" pretty.graph-dyn-t "${git_dyn_graph_t_value}"
+        git config -f "$configFile" pretty.graph-dyn   "${git_dyn_graph_value}"   2>/dev/null
+        git config -f "$configFile" pretty.graph-dyn-t "${git_dyn_graph_t_value}" 2>/dev/null
     fi
 }
