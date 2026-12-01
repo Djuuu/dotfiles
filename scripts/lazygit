@@ -31,11 +31,14 @@ if [[ -n $columns ]]; then
 fi
 
 # Find available lazygit commands, ignore current wrapper and run original binary
-while IFS= read -r lazygit_bin; do
+# (array instead of `while read < <(...)`, which would leave lazygit's stdin on a pipe instead of the TTY)
+mapfile -t lazygit_bins < <(type -aP lazygit)
+
+for lazygit_bin in "${lazygit_bins[@]}"; do
     [[ $lazygit_bin -ef "${BASH_SOURCE[0]}" ]] && continue
     # shellcheck disable=SC2093
     exec "$lazygit_bin" "$@"
-done < <(type -aP lazygit)
+done
 
 echo "lazygit: real binary not found in PATH" >&2
 exit 127
