@@ -71,12 +71,12 @@
     "target" : "ref"
   },
   {
-          "action" : {
+    "action" : {
       "script" : "git mr menu status --no-color --no-links $(git mr code ${ref:short})",
-            "showOutput" : true,
+      "showOutput" : true,
       "type" : "sh",
-            "waitForExit" : true
-          },
+      "waitForExit" : true
+    },
     "name" : "[ref] 2) git mr menu status",
     "refTargets" : [
       "localbranch",
@@ -211,13 +211,24 @@
   },
   {
     "action" : {
+      "args" : "update --all",
+      "path" : "${git}",
+      "showOutput" : true,
+      "type" : "process",
+      "waitForExit" : true
+    },
+    "name" : "[repo] 2) git update --all",
+    "target" : "repository"
+  },
+  {
+    "action" : {
       "args" : "gone",
       "path" : "${git}",
       "showOutput" : true,
       "type" : "process",
       "waitForExit" : true
     },
-    "name" : "[repo] 2) git gone",
+    "name" : "[repo] 3) git gone",
     "target" : "repository"
   },
   {
@@ -228,7 +239,7 @@
       "type" : "process",
       "waitForExit" : true
     },
-    "name" : "[repo] 3) git forget",
+    "name" : "[repo] 4) git forget",
     "target" : "repository"
   },
   {
@@ -239,7 +250,7 @@
       "type" : "process",
       "waitForExit" : true
     },
-    "name" : "[repo] 4) git gc",
+    "name" : "[repo] 5) git gc",
     "target" : "repository"
   },
   {
