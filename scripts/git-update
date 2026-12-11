@@ -1,10 +1,28 @@
 #!/usr/bin/env bash
 
+usage() {
+    echo "Usage: git update [-a|--all]"
+    echo
+    echo "Fetch all remotes, fast-forward, update submodules and show status."
+    echo "  -a, --all   Fast-forward every local branch, not only the main one"
+}
+
+ff_args=()
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        -a|--all)      ff_args+=(--all) ;;
+        -h|--help)     usage;    exit 0 ;;
+        *)         >&2 usage;    exit 1 ;;
+    esac
+    shift
+done
+
 git fetch --all --prune
 
 # -> scripts/git-fast-forward
-git fast-forward
+git fast-forward "${ff_args[@]}"
 
 git submodule update --init --recursive
 
+echo
 git status --short --branch

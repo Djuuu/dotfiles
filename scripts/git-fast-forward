@@ -1,5 +1,77 @@
 #!/usr/bin/env bash
 
+usage() {
+    echo "Usage: git fast-forward [-a|--all]"
+    echo
+    echo "Fast-forward the main branch to its remote counterpart."
+    echo "  -a, --all   Fast-forward every local branch to its upstream instead"
+}
+
+all=false
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        -a|--all)      all=true      ;;
+        -h|--help)     usage; exit 0 ;;
+        *)         >&2 usage; exit 1 ;;
+    esac
+    shift
+done
+
+if [[ -t 1 && -z $NO_COLOR ]]; then
+    green=$'\e[32m' yellow=$'\e[33m' red=$'\e[31m' grey=$'\e[90m' reset=$'\e[0m'
+    bold=$'\e[1m' normal=$'\e[22m'
+fi
+
+current_branch=$(git rev-parse --abbrev-ref HEAD)
+
+# fast_forward <branch> <target ref> [<worktree path>]
+fast_forward() {
+    local branch=$1 target=$2 worktree=$3
+    local target_name="${target#refs/*/}"
+    local branch_sha target_sha
+
+    target_sha="$(git rev-parse --verify -q "${target}")" || {
+        echo "${red}${bold}${branch}${normal}: upstream ${bold}${target_name}${normal} is gone${reset}"
+        return 0
+    }
+    branch_sha="$(git rev-parse "refs/heads/${branch}")"
+
+    [[ $branch_sha = "$target_sha" ]] && {
+        echo "${grey}${bold}${branch}${normal} is up to date with ${bold}${target_name%/"${branch}"}${normal}${reset}"
+        return 0
+    }
+
+    [[ $branch_sha != "$(git merge-base "${branch_sha}" "${target_sha}")" ]] && {
+        echo "${yellow}${bold}${branch}${normal} and ${bold}${target_name}${normal} have diverged${reset}"
+        return 0
+    }
+
+    [[ $branch = "$current_branch" ]] && {
+        echo "${green}Fast-forwarding ${bold}${branch}${normal}${reset}"
+        git merge --ff-only --quiet "${target}"
+        return
+    }
+
+    [[ -n $worktree ]] && {
+        echo "${yellow}${bold}${branch}${normal} is checked out in '${worktree}', skipping${reset}"
+        return 0
+    }
+
+    echo "${green}Fast-forwarding ${bold}${branch}${normal}${reset}"
+
+    git update-ref "refs/heads/${branch}" "${target}"
+}
+
+$all && {
+    # ':' cannot appear in a ref name; worktree path comes last as it may contain one
+    status=0
+    while IFS=: read -r branch upstream worktree; do
+        [[ -n $upstream ]] || continue
+        fast_forward "$branch" "$upstream" "$worktree" || status=1
+    done < <(git for-each-ref refs/heads --format='%(refname:short):%(upstream):%(worktreepath)')
+    exit $status
+}
+
 # Use origin if remote exists
 remote=$(git remote | grep -q "^origin$" && echo "origin")
 
@@ -8,30 +80,10 @@ remote=$(git remote | grep -q "^origin$" && echo "origin")
 
 # Main remote branch
 main_remote_branch=$(git symbolic-ref "refs/remotes/${remote}/HEAD" --short) || {
-    >&2 echo "You might want to run 'git remote set-head ${remote} -a'"
+    >&2 echo "${yellow}You might want to run 'git remote set-head ${bold}${remote}${normal} -a'${reset}"
     exit 1
 }
 main_branch="${main_remote_branch#"${remote}/"}"
-current_branch=$(git rev-parse --abbrev-ref HEAD)
 
-main_sha="$(git rev-parse "refs/heads/${main_branch}")"
-remote_sha="$(git rev-parse "refs/remotes/${remote}/${main_branch}")"
-
-[[ $main_sha = "$remote_sha" ]] && {
-    echo "'${main_branch}' is up to date with '${remote}/${main_branch}'"
-    exit 0
-}
-
-[[ $main_sha != "$(git merge-base "${main_sha}" "${remote_sha}")" ]] && {
-    echo "'${main_branch}' and '${remote}/${main_branch}' have diverged"
-    exit 0
-}
-
-[[ $current_branch = "$main_branch" ]] && {
-    git merge --ff-only "refs/remotes/${remote}/${main_branch}"
-    exit 0
-}
-
-echo "Fast-forwarding '${main_branch}'"
-
-git update-ref "refs/heads/${main_branch}" "refs/remotes/${remote}/${main_branch}"
+fast_forward "$main_branch" "refs/remotes/${remote}/${main_branch}" \
+    "$(git for-each-ref "refs/heads/${main_branch}" --format='%(worktreepath)')"
