@@ -7,5 +7,6 @@
 
 # Custom plugins
 !tmux-git-status
+!tmux-ssh-tunnels
 !status-cache
 !status-cache/*

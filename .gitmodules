@@ -24,6 +24,9 @@
 [submodule "config/tmux/plugins/tmux-git-status"]
 	path = config/tmux/plugins/tmux-git-status
 	url = https://github.com/Djuuu/tmux-git-status.git
+[submodule "config/tmux/plugins/tmux-ssh-tunnels"]
+	path = config/tmux/plugins/tmux-ssh-tunnels
+	url = https://github.com/Djuuu/tmux-ssh-tunnels.git
 [submodule "config/tmux/plugins/tpm"]
 	path = config/tmux/plugins/tpm
 	url = https://github.com/tmux-plugins/tpm.git
