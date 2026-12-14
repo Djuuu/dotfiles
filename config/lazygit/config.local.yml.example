@@ -2,29 +2,29 @@
 
 ## Config relating to the Lazygit UI
 #gui:
-  ## Custom Author Color
-  # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-author-color
-  #authorColors:
-    #'Djuuu':        '#00FFBE'
-
-  ## Custom Branch Color
-  # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-branch-color
-  #branchColorPatterns:
-    #'^([Mm]ain|[Mm]aster)$':    '#EA72FF' # bright purple
-    #'^[Dd][Oo][Cc][s]?/':       '#72E5E5' # light cyan
-    #'^[Dd][Ee][Vv]/.*':         '#00AFAF' # blue gray
-    #'^[Dd][Ee][Bb][Uu][Gg]/.*': '#00AFAF' # blue gray
-    #'^[Tt][Mm][Pp]/.*':         '#BDC1C0' # grey
-    #'^[Pp][Oo][Cc]/.*':         '#FFB266' # light orange
-    #'^[Ww][Ii][Pp]/.*':         '#FFB266' # light orange
-    #'^[Tt]ask/JT-\d+.*':        '#DAFF00' # yellow-green
-    #'^[Tt]ask/.*':              '#B8CC28' # yellow-green
-    #'^[Ff]eature/JT-\d+.*':     '#40FF40' # bright green
-    #'^[Ff]eature/.*':           '#71E271' # green
-    #'^[Ff]ix/JT-\d+.*':         '#DD0000' # red
-    #'^[Ff]ix/.*':               '#E54444' # red
-    #'^[Hh]otfix/.*':            '#EE0000' # bright red
-    #'^[Ee]pic/.*':              '#C62DE5' # purple
+  #theme:
+    ## Custom Author Color
+    # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-author-color
+    #authorColors:
+      #'Djuuu':        '#00FFBE'
+    ## Custom Branch Color
+    # See https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md#custom-branch-color
+    #branchColorPatterns:
+      #'^([Mm]ain|[Mm]aster)$':    '#EA72FF' # bright purple
+      #'^[Dd][Oo][Cc][s]?/':       '#72E5E5' # light cyan
+      #'^[Dd][Ee][Vv]/.*':         '#00AFAF' # blue gray
+      #'^[Dd][Ee][Bb][Uu][Gg]/.*': '#00AFAF' # blue gray
+      #'^[Tt][Mm][Pp]/.*':         '#BDC1C0' # grey
+      #'^[Pp][Oo][Cc]/.*':         '#FFB266' # light orange
+      #'^[Ww][Ii][Pp]/.*':         '#FFB266' # light orange
+      #'^[Tt]ask/JT-\d+.*':        '#DAFF00' # yellow-green
+      #'^[Tt]ask/.*':              '#B8CC28' # yellow-green
+      #'^[Ff]eature/JT-\d+.*':     '#40FF40' # bright green
+      #'^[Ff]eature/.*':           '#71E271' # green
+      #'^[Ff]ix/JT-\d+.*':         '#DD0000' # red
+      #'^[Ff]ix/.*':               '#E54444' # red
+      #'^[Hh]otfix/.*':            '#EE0000' # bright red
+      #'^[Ee]pic/.*':              '#C62DE5' # purple
 
 ## Config relating to git
 #git:
