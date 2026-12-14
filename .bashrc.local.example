@@ -16,8 +16,12 @@
 #alias keychain='keychain --absolute --dir "${XDG_RUNTIME_DIR}/keychain"'
 # keychain - start or reuse agent
 #eval $(keychain --quiet --eval --agents ssh id_rsa)
+#eval $(keychain --quiet --eval --agents ssh id_ecdsa)
+#eval $(keychain --quiet --eval --agents ssh id_ed25519)
 # keychain - reuse agent
 #alias sshagentstart='eval $(keychain --quiet --clear --eval --agents ssh id_rsa)'
+#alias sshagentstart='eval $(keychain --quiet --clear --eval --agents ssh id_ecdsa)'
+#alias sshagentstart='eval $(keychain --quiet --clear --eval --agents ssh id_ed25519)'
 #eval $(keychain --quiet --eval --agents ssh)
 
 
