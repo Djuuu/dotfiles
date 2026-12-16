@@ -33,6 +33,7 @@ if ! command -v bat > /dev/null && command -v batcat > /dev/null; then
     alias bat="batcat"
 fi
 if command -v bat > /dev/null 2>&1; then
+    alias batc="bat --color=always"
     alias rat="bat --paging=never"
     if command -v fzf > /dev/null 2>&1; then
         alias batz="fzf --style full --preview 'bat --color=always {}' --bind 'focus:transform-header:file --brief {}' --bind 'ctrl-/:change-preview-window(down|hidden|)'"
@@ -48,6 +49,20 @@ if command -v powershell.exe >/dev/null; then
 fi
 
 alias nowrap='cut -c 1-$COLUMNS'
+# shellcheck disable=SC2154 # $w and $r are perl's, single-quoted
+alias pelide='perl -CSD -lne '\''BEGIN { $w = shift; $r = int(($w - 1) / 2) } print length > $w ? substr($_, 0, $w - 1 - $r) . "\x{2026}" . substr($_, length() - $r) : $_'\'' "${COLUMNS:-80}"'
+# shellcheck disable=SC2154 # $w and $r are perl's, single-quoted
+alias pelidec='perl -CSD -lne '\''
+    BEGIN { $w = shift; $r = int(($w - 1) / 2); $l = $w - 1 - $r } ($v = $_) =~ s/\e\[[0-9;]*m//g;
+    if (length($v) > $w) { $n = 0; $o = ""; $e = length($v) - $r;
+      for (split /(\e\[[0-9;]*m)/) { if (/^\e/) { $o .= $_; next }
+        for $c (split //) { $o .= "\x{2026}" if $n == $l; $o .= $c if $n < $l || $n >= $e; $n++ } }
+        $_ = $o; } print'\'' "${COLUMNS:-80}"'
+# shellcheck disable=SC2142 # $0 is awk's, single-quoted
+alias aelide='awk -v w="${COLUMNS:-80}" '\''{ r = int((w - 1) / 2); print (length($0) > w ? substr($0, 1, w - 1 - r) "…" substr($0, length($0) - r + 1) : $0) }'\'''
+if command -v perl > /dev/null 2>&1
+    then alias elide='pelide'
+    else alias elide='aelide'; fi
 
 alias sshagentstart='eval `ssh-agent -s` && ssh-add'
 alias sshs="sshs --color emerald --sort-fancy --exit"
