@@ -131,6 +131,10 @@
 	diff-base = "!f() { git diff $(git mr base); }; f"
 	db        = "diff-base"
 
+	diff-inline      = "-c delta.side-by-side=false diff"
+	diff-base-inline = "!f() { git diff-inline $(git mr base); }; f"
+	dbi              = "diff-base-inline"
+
 	# commit
 	uncommit = "!f() { count=${1:-1}; \
 			echo -n 'Uncommitting'; [ $count -gt 1 ] && echo -n \" ($count)\"; echo -n ': '; \
