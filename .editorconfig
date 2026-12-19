@@ -12,7 +12,7 @@ insert_final_newline = true
 [*.ahk]
 indent_style = tab
 
-[{.gitconfig,.gitconfig.,.gitmodules}*]
+[{.gitconfig,.gitconfig.,.gitmodules,config/git/config}*]
 indent_style = tab
 
 [*.md]
