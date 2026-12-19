@@ -69,22 +69,28 @@ get_ssh_args() {
     fi
 
     echo -n "$sshargs"
+
+    if [[ $window_name == '[tmux]' ]]; then
+        echo -n " ${p:-}"
+    fi
 }
 
 main() {
     local _w_path="#{?#{==:#{pane_current_path},${HOME}},~,#{b:pane_current_path}}"
-    local _w_title="  #W"
 
-    # echo -n "|w:${window_name}|c:${pane_current_command}|p:${pane_pid}| "
+    local p=""
+    if [[ $window_name == '[tmux]' ]]; then
+        p="#[fg=yellow,bold]↑#[fg=default,none]"
+    fi
 
-    case "${window_name}" in
-        bash|fish|ksh|zsh|sh)  _w_title=" "  ;;
-        '[tmux]')              _w_title=" "  ;;
+    local _w_title=" ${p} #W"
 
+    case "${pane_current_command}" in
+        bash|fish|ksh|zsh|sh)  _w_title=" ${p}"  ;;
         ssh)
             detect_busybox_ps
             local sshpid; sshpid=$(get_child_pid "$pane_pid")
-            get_ssh_args "$sshpid" && return || _w_title=" "
+            get_ssh_args "$sshpid" && return || _w_title=" ${p}"
             ;;
 
         sshs)
@@ -92,7 +98,7 @@ main() {
             local sshspid; sshspid=$(get_child_pid "$pane_pid")
             local sshpid; sshpid=$(get_child_pid "$sshspid")
             if [[ -n $sshpid ]]; then
-                get_ssh_args "$sshpid" && return || _w_title=" "
+                get_ssh_args "$sshpid" && return || _w_title=" ${p}"
             fi
             ;;
 
@@ -101,13 +107,13 @@ main() {
             local pythonpid; pythonpid=$(get_child_pid "$pane_pid")
             local cmdline; cmdline=$(get_process_args "$pythonpid")
             if [[ $cmdline =~ 'ansible/bin/python' ]]; then
-                _w_title="  ansible"
+                _w_title=" ${p} ansible"
             fi
             ;;
-
     esac
 
     echo -n "${_w_path}${_w_title}"
 }
 
+# echo -n "|w:${window_name}|c:${pane_current_command}|p:${pane_pid}| "
 main
