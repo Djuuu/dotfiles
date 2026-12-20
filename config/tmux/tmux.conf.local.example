@@ -8,6 +8,8 @@
 #set -g lock-after-time 600
 #set -g lock-command "/usr/bin/cmatrix -asu 5"
 
+# Use simpler status line
+#set -g '@status_short' 1
 
 ## Reset status-left
 # set -g status-left ""
