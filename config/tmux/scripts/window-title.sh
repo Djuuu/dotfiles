@@ -44,31 +44,21 @@ get_process_args() {
 
 get_ssh_args() {
     local sshpid=$1
-    local sshargs=""
-    local arg sshuser
-    local cmdline
+    local sshdest
+    local -a args
 
     # Get full command line
-    cmdline=$(get_process_args "$sshpid")
+    read -ra args <<< "$(get_process_args "$sshpid")"
 
-    # Extract ssh args (skip command name and options)
-    for arg in $(echo "$cmdline" | cut -d' ' -f2-); do
-        [[ ! $arg =~ ^- ]] &&
-            sshargs="${sshargs}${arg} "
-    done
-    sshargs="${sshargs% }"
+    # Let ssh parse its own options, and extract user@host
+    sshdest=$(ssh -G "${args[@]:1}" 2>/dev/null |
+        awk '$1 == "user" { u = $2 } $1 == "host" { h = $2 } END { if (h) print u "@" h }')
 
-    if [[ -z $sshargs ]]; then
+    if [[ -z $sshdest ]]; then
         return 1 # Fail (can happen when the ssh connection is closed but $window_name hasn't updated yet)
     fi
 
-    # Add default ssh user if not specified
-    if [[ ! $sshargs =~ @ ]]; then
-        sshuser=$(ssh -G "$sshargs" 2>/dev/null | awk '/^user / { print $2; exit }')
-        sshargs="${sshuser}@${sshargs}"
-    fi
-
-    echo -n "$sshargs"
+    echo -n "$sshdest"
 
     if [[ $window_name == '[tmux]' ]]; then
         echo -n " ${p:-}"
