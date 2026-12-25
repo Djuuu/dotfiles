@@ -33,7 +33,10 @@
     #- { command: delta --paging=never --features='common',                name: 'delta' }
     #- { command: delta --paging=never --features='common' --side-by-side, name: 'delta (s/s)' }
     #- { command: delta --paging=never --features='common simplecolors',   name: 'delta (simple)' }
-    #- { type: extDiff, name: 'git ext.' }
+    #- { type: extDiff, name: 'Git ext.' }
+    #- { type: rawGit,  name: 'raw Git.' }
+    #- { type: builtin, name: 'builtin' }
+    #- { type: builtin, name: 'builtin (l)', lineNumbers: true }
 
   # If not "none", lazygit will automatically fast-forward local branches to match
   # their upstream after fetching. Applies to branches that are not the currently

@@ -16,8 +16,8 @@ keybinding:
     nextPage: ';' # '.' go to next page in list
 #    scrollLeft: H
 #    scrollRight: L
-    gotoTop:    '<' # default: [<, <home>]
-    gotoBottom: '>' # default: ['>', <end>]
+#    gotoTop: [<, <home>]
+#    gotoBottom: ['>', <end>]
 #    toggleRangeSelect: v
 #    rangeSelectDown: <shift+down>
 #    rangeSelectUp: <shift+up>
@@ -74,8 +74,8 @@ keybinding:
 #    pullFiles: p
     refresh: <f5> # default: 'R'
 #    createPatchOptionsMenu: <ctrl+p>
-    nextTab: ['<end>', '<shift+right>', '<alt+right>' ] # default: ']'
-    prevTab: ['<home>', '<shift+left>', '<alt+left>' ] # default: '['
+    nextTab: ['<shift+right>', '<alt+right>'] # default: ']'
+    prevTab: ['<shift+left>', '<alt+left>'] # default: '['
     nextScreenMode: ']' # default: '+'
     prevScreenMode: '[' # default: '_'
 #    cycleDiffRenderers: '|'
@@ -91,6 +91,7 @@ keybinding:
 #    toggleWhitespaceInDiffView: <ctrl+w>
 #    increaseContextInDiffView: '}'
 #    decreaseContextInDiffView: '{'
+#    toggleWholeFileInDiffView: '&'
 #    increaseRenameSimilarityThreshold: )
 #    decreaseRenameSimilarityThreshold: (
 #    openDiffTool: <ctrl+t>
@@ -144,6 +145,7 @@ keybinding:
 #    fetchRemote: f
 #    addForkRemote: F
 #    sortOrder: s
+#    toggleShowInGraph: e
 
 #  commits:
 #    squashDown: s
@@ -195,6 +197,7 @@ keybinding:
 #    pickBothHunks: b
 #    editSelectHunk: E
 #    showOriginOfLine: <enter>
+#    findMatchingDiffLine: M
 
 #  submodules:
 #    init: i
