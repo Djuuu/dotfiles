@@ -34,7 +34,8 @@ gui:
     - [commits, reflog]
     #- [stash]
 
-  # One of 'auto' (default) | 'en' | 'zh-CN' | 'zh-TW' | 'pl' | 'nl' | 'ja' | 'ko' | 'ru'
+  # One of 'auto' (default) | 'en' | 'zh-CN' | 'zh-TW' | 'pl' | 'nl' | 'ja' | 'ko'
+  # | 'ru' | 'pt' | 'es'
   language: en
 
   # Format used when displaying time e.g. commit time.
@@ -58,6 +59,13 @@ gui:
 
   # If true, show the number of lines changed per file in the Files view
   showNumstatInFilesView: true # default: false
+
+  # If true, the Files view shows the files with unstaged changes and the files
+  # with staged changes in two separate sections. A file that has both appears in
+  # both sections.
+  # The main view then shows only the changes of the selected row's section, so
+  # 'splitDiff' doesn't apply to the Files view.
+  separateStagedAndUnstagedFiles: false # default: true
 
   # Nerd fonts version to use.
   # One of: '2' | '3' | empty string (default)
@@ -93,22 +101,31 @@ git:
   # If true, periodically fetch from remote
   autoFetch: false # default: true
 
-  # Command used when displaying the current branch git log in the main window
-  #   default: git log --graph --color=always --abbrev-commit --decorate --date=relative --pretty=medium {{branchName}} --
-  branchLogCmd: sh -c 'git context-graph --pretty=lazygit {{branchName}} -- | sed -e s/\\*// -e s/\\|/│/'
+  # The logs that the main window shows for the branch, remote branch or tag that
+  # is selected in its panel. With more than one, `|` and `\` cycle through them.
+  branchLogs:
+    - name: "git context-graph"
+      customLogCommand: sh -c 'git context-graph --pretty=lazygit {{branchName}} -- | sed -e s/\\*// -e s/\\|/│/'
+      wrapLines: false
+    - {name: "default",                firstParent: false}
+    - {name: "default (first parent)", firstParent: true}
 
-  # Commands used to display git log of all branches in the main window, they will
-  # be cycled in order of appearance (array of strings)
-  allBranchesLogCmds: # []
-    ## default
-    #- git log --graph --all --color=always --abbrev-commit --decorate --date=relative  --pretty=medium
-    ## custom
-    - sh -c 'git context-graph --pretty=lazygit --first-parent --all    -- | sed -e s/\\*// -e s/\\|/│/'
-    - sh -c 'git context-graph --pretty=lazygit --first-parent --reflog -- | sed -e s/\\*// -e s/\\|/│/'
+  # The logs of all branches that the status panel shows in the main window; they
+  # are cycled in order of appearance. The entries have the same format as those
+  # of branchLogs.
+  allBranchesLogs:
+    - name: "git context-graph"
+      customLogCommand: sh -c 'git context-graph --pretty=lazygit --first-parent --all    -- | sed -e s/\\*// -e s/\\|/│/'
+      wrapLines: false
+    - name: "git context-graph (reflog)"
+      customLogCommand: sh -c 'git context-graph --pretty=lazygit --first-parent --reflog -- | sed -e s/\\*// -e s/\\|/│/'
+      wrapLines: false
+    - {name: "default",                firstParent: false}
+    - {name: "default (first parent)", firstParent: true}
 
   # When copying commit hashes to the clipboard, truncate them to this length. Set
-  # to 40 to disable truncation.
-  truncateCopiedCommitHashesTo: 40 # default: 12
+  # to 0 to disable truncation.
+  truncateCopiedCommitHashesTo: 0 # default: 12
 
 ########################################################################################################################
 # https://github.com/jesseduffield/lazygit/blob/master/docs/Custom_Command_Keybindings.md
