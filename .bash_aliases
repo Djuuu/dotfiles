@@ -100,6 +100,13 @@ alias tg2="tmux-grid -n 2"
 alias tg4="tmux-grid -n 4"
 alias tg6="tmux-grid -n 6"
 
+# Turn off stuck mouse, extended keys and alternate screen modes (press Enter first; see also `reset`)
+alias term-fix="printf '\e[?1000l\e[?1002l\e[?1003l\e[?1006l\e[>4;0m\e[?1049l'"
+# Show current tmux pane modes (clean: key=VT10x mouse=0 alt=0)
+alias term-check='tmux display -p -t "$TMUX_PANE" "key=#{pane_key_mode} mouse=#{mouse_any_flag} alt=#{alternate_on}"'
+## Simulate a crashed full-screen app: leave alternate screen, mouse and extended keys on (for testing)
+#alias term-break="printf '\e[?1049h\e[?1002h\e[?1006h\e[>4;2m'"
+
 # Docker
 alias dc='docker compose'
 alias lzd='lazydocker'
