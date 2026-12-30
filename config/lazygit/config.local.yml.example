@@ -26,6 +26,10 @@
       #'^[Hh]otfix/.*':            '#EE0000' # bright red
       #'^[Ee]pic/.*':              '#C62DE5' # purple
 
+    ## How the commit graph is drawn.
+    # One of: 'auto' (default) | 'classic' | 'detailed'
+    #commitGraphStyle: detailed
+
 ## Config relating to git
 #git:
   # See https://github.com/jesseduffield/lazygit/blob/master/docs/Custom_DiffRenderers.md for more information.

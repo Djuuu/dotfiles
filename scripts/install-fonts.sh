@@ -21,4 +21,7 @@ rm JetBrainsMonoNerdFontMono*
 rm JetBrainsMonoNLNerdFontMono*
 rm JetBrainsMonoNLNerdFontPropo*
 
+echo "Flog Symbols"
+curl -fLO https://github.com/rbong/flog-symbols/raw/refs/heads/main/FlogSymbols.ttf
+
 cd - || exit
